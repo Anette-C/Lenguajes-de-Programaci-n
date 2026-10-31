@@ -1,0 +1,3 @@
+¿Cuáles de las tres te dio el struct de C++(punto, coordenada y verificar si un dato es un punto)?
+te da el punto y coordenada pero el predicado no porque 
+por ejemplo: Racket genera una función extra llamada punto? para preguntarle al programa mientras se está ejecutando si un dato realmente es un punto o no. C++ no te da esta herramienta porque hace la comprobación de tipos antes de correr. Si intentas compilar un código en C++ donde le pasas un simple número a la función en lugar de un struct Punto, el programa falla en el editor y se niega a crear el ejecutable
