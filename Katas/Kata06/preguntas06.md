@@ -1,0 +1,2 @@
+Cambiaste la representación completa y el cliente no se movió. ¿Qué fue lo único que tuvo que quedarse igual?
+El codigo cliente fue lo que se mantuvo intacto porque solamente dependia de la interfaz (los nombres de las tres operaciones) que reciben y que devuelven. 
