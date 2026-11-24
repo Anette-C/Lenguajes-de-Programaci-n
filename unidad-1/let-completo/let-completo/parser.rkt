@@ -102,13 +102,13 @@
 ;;
 ;; Y la tarea agrega siete:
 ;;
-;;   Expression ::= not(Expression)                               not-exp
-;;               |  and(Expression, Expression)                   and-exp
-;;               |  (escribe la producción de or)                 or-exp
-;;               |  (escribe la producción de xor)                xor-exp
-;;               |  cond {Expression ==> Expression}* end         cond-exp
-;;               |  list(Expressions)                             list-exp
-;;               |  (escribe la producción de unpack)             unpack-exp
+;;   Expression ::= not(Expression)                                not-exp
+;;               |  and(Expression, Expression)                    and-exp
+;;               |  or(Expression, Expression)                     or-exp
+;;               |  xor(Expression, Expression)                    xor-exp
+;;               |  cond {Expression ==> Expression}* end          cond-exp
+;;               |  list(Expressions)                              list-exp
+;;               |  unpack{Identifier}* = Expression in Expression  unpack-exp
 ;;
 ;; La gramática tiene también Program ::= Expression, pero no hay un struct
 ;; para Program, así que el parser arranca en Expression.
@@ -225,16 +225,16 @@
      [(NOT LPAREN expression RPAREN)                         (not-exp $3)]
      ;; and(Expression, Expression)
      [(AND LPAREN expression COMMA expression RPAREN)        (and-exp $3 $5)]
-     ;; (escribe la producción de or)
+     ;; or(Expression, Expression)
      [(OR LPAREN expression COMMA expression RPAREN)         (or-exp $3 $5)]
-     ;; (escribe la producción de xor)
+     ;; xor(Expression, Expression)
      [(XOR LPAREN expression COMMA expression RPAREN)        (xor-exp $3 $5)]
      ;; cond {Expression ==> Expression}* end
      [(COND branches END)                                    (cond-exp (map car $2)
                                                                        (map cdr $2))]
      ;; list(Expressions)
      [(LIST LPAREN expressions RPAREN)                       (list-exp $3)]
-     ;; (escribe la producción de unpack)
+          ;; unpack {Identifier}* = Expression in Expression
      [(UNPACK identifiers EQ expression IN expression)       (unpack-exp $2 $4 $6)])
 
     ;; {Expression ==> Expression}*: cero o más ramas. Cada rama sale como un

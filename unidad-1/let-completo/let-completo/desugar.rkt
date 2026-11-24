@@ -101,6 +101,25 @@
 
     ;; El azúcar de la tarea
     ;; --- AQUÍ van tus cláusulas de azúcar: and-exp, cond-exp y list-exp ---
+    [(and-exp e1 e2)
+     (desugar (if-exp e1 e2 (false-exp)))]
+
+    [(cond-exp es1 es2)
+     (cond
+       ;; cond end ⇝ car(emptylist)
+             [(null? es1) (desugar (car-exp (emptylist-exp)))]
+       ;; cond e1 ==> e2 bs ... end ⇝ if e1 then e2 else cond bs ... end
+       [else        (desugar (if-exp (first es1)
+                                     (first es2)
+                                     (cond-exp (rest es1) (rest es2))))])]
+
+    [(list-exp es)
+     (cond
+       ;; list() ⇝ emptylist
+       [(null? es) (desugar (emptylist-exp))]
+       ;; list(e, es ...) ⇝ cons(e, list(es ...))
+       [else       (desugar (cons-exp (first es)
+                                      (list-exp (rest es))))])]
 
     ;; El azúcar de la tarea que viene hecho: xor
     [(xor-exp e1 e2)
