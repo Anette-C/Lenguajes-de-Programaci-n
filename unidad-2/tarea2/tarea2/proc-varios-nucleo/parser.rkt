@@ -115,10 +115,29 @@
       (unpack-exp $2 $4 $6)]
 
      ;; Procedimientos
-     [(PROC LPAREN ID RPAREN expression)
+     [(PROC LPAREN parameters RPAREN expression)
       (proc-exp $3 $5)]
-     [(LPAREN expression expression RPAREN)
+     [(LPAREN expression operands RPAREN)
       (call-exp $2 $3)])
+
+    ;; Parámetros separados por comas, posiblemente ninguno
+    (parameters
+     [()
+      '()]
+     [(nonempty-parameters)
+      $1])
+    (nonempty-parameters
+     [(ID)
+      (list $1)]
+     [(ID COMMA nonempty-parameters)
+      (cons $1 $3)])
+
+    ;; Operandos sin comas, posiblemente ninguno
+    (operands
+     [()
+      '()]
+     [(expression operands)
+      (cons $1 $2)])
 
     ;; Cada rama sale como un par (prueba . resultado)
     (branches

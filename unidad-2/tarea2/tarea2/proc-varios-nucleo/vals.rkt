@@ -19,7 +19,7 @@
   [val->list (-> any/c (listof expval?))]
   [val->proc (-> any/c closure?)]
   ;; Cómo se escribe el valor en la sintaxis del lenguaje: 6, true, list(1, 2),
-  ;; y un procedimiento solo con su parámetro, <proc (x)>
+  ;; y un procedimiento con todos sus parámetros, <proc (x, y)>
   [expval->string (-> expval? string?)]))
 
 (define (val->int obj)
@@ -58,8 +58,8 @@
      (if b "true" "false")]
     [(listval vs)
      (string-append "list(" (string-join (map expval->string vs) ", ") ")")]
-    [(procval (closure x body ρ))
-     (format "<proc (~a)>" x)]))
+    [(procval (closure xs body ρ))
+     (format "<proc (~a)>" (string-join (map symbol->string xs) ", "))]))
 
 ;; Para los mensajes de error: un valor de PROC en su sintaxis, y cualquier
 ;; otra cosa como la escribe Racket.

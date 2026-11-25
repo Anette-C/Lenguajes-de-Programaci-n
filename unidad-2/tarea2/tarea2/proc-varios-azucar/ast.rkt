@@ -67,7 +67,13 @@
   [struct proc-exp ([x symbol?]
                     [e1 expression?])]
   [struct call-exp ([e1 expression?]
-                    [e2 expression?])]))
+                    [e2 expression?])]
+
+  ;; Procedimientos de varios parámetros, como azúcar: al menos dos
+  [struct proc*-exp ([xs (listof symbol?)]
+                     [e1 expression?])]
+  [struct call*-exp ([e1 expression?]
+                     [es (listof expression?)])]))
 
 (struct const-exp (n) #:transparent)
 (struct var-exp (x) #:transparent)
@@ -112,6 +118,8 @@
 ;; Procedimientos
 (struct proc-exp (x e1) #:transparent)
 (struct call-exp (e1 e2) #:transparent)
+(struct proc*-exp (xs e1) #:transparent)
+(struct call*-exp (e1 es) #:transparent)
 
 (define (expression? obj)
   (or (const-exp? obj)
@@ -150,4 +158,6 @@
       (xor-exp? obj)
       ;; Procedimientos
       (proc-exp? obj)
-      (call-exp? obj)))
+      (call-exp? obj)
+      (proc*-exp? obj)
+      (call*-exp? obj)))

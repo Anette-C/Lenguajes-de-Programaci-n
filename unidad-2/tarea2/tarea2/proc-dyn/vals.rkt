@@ -11,13 +11,13 @@
   [struct intval ([n exact-integer?])]
   [struct boolval ([b boolean?])]
   [struct listval ([vs (listof expval?)])]
-  [struct procval ([p closure?])]
+  [struct procval ([p proc?])]
   [expval? (-> any/c boolean?)]
   [denval? (-> any/c boolean?)]
   [val->int (-> any/c exact-integer?)]
   [val->bool (-> any/c boolean?)]
   [val->list (-> any/c (listof expval?))]
-  [val->proc (-> any/c closure?)]
+  [val->proc (-> any/c proc?)]
   ;; Cómo se escribe el valor en la sintaxis del lenguaje: 6, true, list(1, 2),
   ;; y un procedimiento solo con su parámetro, <proc (x)>
   [expval->string (-> expval? string?)]))
@@ -58,7 +58,7 @@
      (if b "true" "false")]
     [(listval vs)
      (string-append "list(" (string-join (map expval->string vs) ", ") ")")]
-    [(procval (closure x body ρ))
+    [(procval (proc x body))
      (format "<proc (~a)>" x)]))
 
 ;; Para los mensajes de error: un valor de PROC en su sintaxis, y cualquier

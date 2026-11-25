@@ -118,7 +118,23 @@
      [(PROC LPAREN ID RPAREN expression)
       (proc-exp $3 $5)]
      [(LPAREN expression expression RPAREN)
-      (call-exp $2 $3)])
+      (call-exp $2 $3)]
+     [(PROC LPAREN ID COMMA nonempty-parameters RPAREN expression)
+      (proc*-exp (cons $3 $5) $7)]
+     [(LPAREN expression expression nonempty-operands RPAREN)
+      (call*-exp $2 (cons $3 $4))])
+
+    (nonempty-parameters
+     [(ID)
+      (list $1)]
+     [(ID COMMA nonempty-parameters)
+      (cons $1 $3)])
+
+    (nonempty-operands
+     [(expression)
+      (list $1)]
+     [(expression nonempty-operands)
+      (cons $1 $2)])
 
     ;; Cada rama sale como un par (prueba . resultado)
     (branches

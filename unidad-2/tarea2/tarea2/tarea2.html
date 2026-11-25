@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarea 2</title>
+<style>
+  @page { size: letter; margin: 1.8cm 2cm; }
+  body { font-family: "Cambria", "Georgia", serif; font-size: 10.5pt; line-height: 1.35; color: #111; }
+  h1 { font-size: 14pt; text-align: center; margin: 0 0 10px; }
+  h2 { font-size: 12pt; margin: 14px 0 5px; border-bottom: 1px solid #999; }
+  code, .tt { font-family: "Consolas", "Courier New", monospace; font-size: 9.3pt; }
+  .rules { text-align: center; margin: 6px 0; }
+  .rule { display: inline-table; margin: 6px 12px; vertical-align: bottom; }
+  .rule td { padding: 1px 4px; text-align: center; white-space: nowrap; }
+  .rule .p td { padding-bottom: 3px; }
+  .rule .c td.f { border-top: 1px solid #000; padding-top: 3px; }
+  .rule .n { font-size: 9.5pt; vertical-align: middle; text-align: left; padding-left: 6px; }
+  .prem { display: inline-block; margin: 0 10px; }
+  table.t { border-collapse: collapse; margin: 5px 0 7px; width: 100%; }
+  table.t th, table.t td { border: 1px solid #888; padding: 2px 6px; text-align: left; vertical-align: top; }
+  table.t th { background: #eee; }
+  ul, ol { margin: 4px 0; padding-left: 22px; }
+  li { margin: 2px 0; }
+  p { margin: 5px 0; }
+</style>
+</head>
+<body>
+
+<h1>Tarea 2 — Unidad 2</h1>
+
+<h2>1.1 Varios parámetros en el núcleo</h2>
+<p><i>es</i> = <i>a</i><sub>1</sub>⋯<i>a</i><sub>n</sub> (<i>n</i> ≥ 0); |<i>xs</i>| es la longitud de <i>xs</i>.</p>
+
+<div class="rules">
+<table class="rule">
+  <tr class="p"><td class="f">&nbsp;</td><td></td></tr>
+  <tr class="c"><td class="f"><code>(value-of (proc-exp <i>xs</i> <i>c</i>) ρ)</code> = clausura(<i>xs</i>, <i>c</i>, ρ)</td><td class="n">[proc]</td></tr>
+</table>
+</div>
+
+<div class="rules">
+<table class="rule">
+  <tr class="p"><td>
+    <span class="prem"><code>(value-of e<sub>1</sub> ρ)</code> = clausura(<i>xs</i>, <i>c</i>, ρ′)</span>
+    <span class="prem"><code>(value-of <i>a<sub>i</sub></i> ρ)</code> = <i>v<sub>i</sub></i> &nbsp;para <i>i</i> = 1, …, <i>n</i>, en ese orden</span>
+    <span class="prem">|<i>xs</i>| = <i>n</i></span>
+  </td><td></td></tr>
+  <tr class="c"><td class="f"><code>(value-of (call-exp e<sub>1</sub> <i>a</i><sub>1</sub>⋯<i>a</i><sub>n</sub>) ρ)</code> = <code>(value-of <i>c</i> [<i>xs</i>=<i>v</i><sub>1</sub>⋯<i>v</i><sub>n</sub>]ρ′)</code></td><td class="n">[call]</td></tr>
+</table>
+</div>
+
+<div class="rules">
+<table class="rule">
+  <tr class="p"><td>
+    <span class="prem"><code>(value-of e<sub>1</sub> ρ)</code> = clausura(<i>xs</i>, <i>c</i>, ρ′)</span>
+    <span class="prem"><code>(value-of <i>a<sub>i</sub></i> ρ)</code> = <i>v<sub>i</sub></i> &nbsp;para <i>i</i> = 1, …, <i>n</i>, en ese orden</span>
+    <span class="prem">|<i>xs</i>| = <i>m</i> ≠ <i>n</i></span>
+  </td><td></td></tr>
+  <tr class="c"><td class="f"><code>(value-of (call-exp e<sub>1</sub> <i>a</i><sub>1</sub>⋯<i>a</i><sub>n</sub>) ρ)</code> = error<br>
+    “<code>apply-procedure: número de argumentos equivocado: esperaba <i>m</i> y me diste <i>n</i></code>”</td><td class="n">[call-err]</td></tr>
+</table>
+</div>
+
+<h2>1.2 Varios parámetros como azúcar</h2>
+<table class="t" style="width:auto">
+<tr><td>[proc*]</td><td class="tt">proc (x<sub>1</sub>, x<sub>2</sub>) c</td><td>⇝</td><td class="tt">proc (x<sub>1</sub>) proc (x<sub>2</sub>) c</td><td></td></tr>
+<tr><td>[proc*]</td><td class="tt">proc (x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>) c</td><td>⇝</td><td class="tt">proc (x<sub>1</sub>) proc (x<sub>2</sub>, …, x<sub>n</sub>) c</td><td>n ≥ 3</td></tr>
+<tr><td>[call*]</td><td class="tt">(e<sub>1</sub> a<sub>1</sub> a<sub>2</sub>)</td><td>⇝</td><td class="tt">((e<sub>1</sub> a<sub>1</sub>) a<sub>2</sub>)</td><td></td></tr>
+<tr><td>[call*]</td><td class="tt">(e<sub>1</sub> a<sub>1</sub> a<sub>2</sub> … a<sub>n</sub>)</td><td>⇝</td><td class="tt">((e<sub>1</sub> a<sub>1</sub>) a<sub>2</sub> … a<sub>n</sub>)</td><td>n ≥ 3</td></tr>
+</table>
+
+<h2>1.3 Comparación</h2>
+<table class="t">
+<tr><th></th><th>Núcleo</th><th>Azúcar</th></tr>
+<tr><td>P1</td><td>7</td><td>7</td></tr>
+<tr><td>P2</td><td><code>apply-procedure: número de argumentos equivocado: esperaba 2 y me diste 1</code></td><td>7</td></tr>
+<tr><td>P3</td><td><code>apply-procedure: número de argumentos equivocado: esperaba 2 y me diste 3</code></td><td><code>val-&gt;proc: Esperaba un procedimiento pero me diste 7</code></td></tr>
+<tr><td>P4</td><td>5</td><td><code>parse: no esperaba `)` después de `(`</code></td></tr>
+<tr><td>P5</td><td><code>apply-procedure: número de argumentos equivocado: esperaba 1 y me diste 2</code></td><td>7</td></tr>
+</table>
+<ul>
+  <li><b>Núcleo habilita</b> procedimientos sin parámetros (P4) y errores de aridad detectados en la llamada, con mensaje claro (P3).
+      <b>Sacrifica</b> la aplicación parcial (P2) y llamar con varios operandos a un proc currificado (P5).</li>
+  <li><b>Azúcar habilita</b> aplicación parcial (P2) y mezclar estilos, <code>(f 10 3)</code> = <code>((f 10) 3)</code> (P5), sin tocar el intérprete.
+      <b>Sacrifica</b> la aridad: un operando de menos no es error (P2), uno de más da un mensaje confuso (P3), y no hay <code>proc ()</code> (P4).</li>
+</ul>
+<ol>
+  <li><code>(resta 10)</code>: en el núcleo, error de aridad; en azúcar, un procedimiento, <code>&lt;proc (y)&gt;</code>, que resta su argumento a 10 (P2).</li>
+  <li>Operando de más: en el núcleo, al llamar y antes de ejecutar el cuerpo (“esperaba 2 y me diste 3”); en azúcar, solo después de ejecutarlo,
+      al aplicar el resultado 7 (“val-&gt;proc: … me diste 7”) (P3). Si el resultado fuera un procedimiento, no se detectaría.</li>
+  <li><code>proc (x, y) x</code>: el núcleo escribe <code>&lt;proc (x, y)&gt;</code> porque la clausura guarda la lista de parámetros; azúcar escribe
+      <code>&lt;proc (x)&gt;</code> porque <code>desugar</code> ya lo convirtió en <code>proc (x) proc (y) x</code>.</li>
+</ol>
+<p><b>Modificado.</b> Núcleo: <code>ast</code>, <code>parser</code>, <code>desugar</code>, <code>procs</code> (clausura con <code>xs</code>),
+<code>interp</code> (<code>value-of</code> de proc/call y <code>apply-procedure</code> con chequeo de aridad) y <code>vals</code> (<code>expval-&gt;string</code>).
+Azúcar: solo <code>ast</code>, <code>parser</code> y <code>desugar</code>; el intérprete no cambia.</p>
+
+<h2>2.1 Vinculación dinámica</h2>
+<div class="rules">
+<table class="rule">
+  <tr class="p"><td class="f">&nbsp;</td><td></td></tr>
+  <tr class="c"><td class="f"><code>(value-of (proc-exp <i>x</i> <i>c</i>) ρ)</code> = proc(<i>x</i>, <i>c</i>)</td><td class="n">[proc]</td></tr>
+</table>
+<table class="rule">
+  <tr class="p"><td>
+    <span class="prem"><code>(value-of e<sub>1</sub> ρ)</code> = proc(<i>x</i>, <i>c</i>)</span>
+    <span class="prem"><code>(value-of e<sub>2</sub> ρ)</code> = <i>v</i><sub>2</sub></span>
+  </td><td></td></tr>
+  <tr class="c"><td class="f"><code>(value-of (call-exp e<sub>1</sub> e<sub>2</sub>) ρ)</code> = <code>(value-of <i>c</i> [<i>x</i>=<i>v</i><sub>2</sub>]ρ)</code></td><td class="n">[call]</td></tr>
+</table>
+</div>
+<p>Cambia la conclusión de [call]: [<i>x</i>=<i>v</i><sub>2</sub>]ρ′ pasa a ser [<i>x</i>=<i>v</i><sub>2</sub>]ρ. Como ρ′ ya no se usa,
+el valor de un <code>proc</code> no necesita guardar entorno: es proc(<i>x</i>, <i>c</i>).</p>
+
+<h2>2.3 Análisis</h2>
+<table class="t">
+<tr><th></th><th>PROC (léxica)</th><th>proc-dyn (dinámica)</th></tr>
+<tr><td>D1</td><td>3</td><td>5</td></tr>
+<tr><td>D2</td><td>3</td><td>2</td></tr>
+<tr><td>D3</td><td>-100</td><td>0</td></tr>
+<tr><td>D4</td><td>7</td><td><code>apply-env: la variable n no está vinculada</code></td></tr>
+<tr><td>D5</td><td><code>apply-env: la variable y no está vinculada</code></td><td>5</td></tr>
+</table>
+<ul>
+  <li><b>Léxica habilita</b> devolver procedimientos que recuerdan su entorno (D4) y razonar sobre un procedimiento leyendo su texto (D3: f y g difieren).
+      <b>Sacrifica</b> que quien llama le dé valor a una variable libre (D5), y cada proc carga su entorno.</li>
+  <li><b>Dinámica habilita</b> “parámetros implícitos” definidos por quien llama (D5) y procs sin entorno.
+      <b>Sacrifica</b> las clausuras (D4) y la independencia de los nombres (D1 ≠ D2).</li>
+</ul>
+<ol>
+  <li>La <code>a</code> de <code>p</code> es libre. En PROC se busca donde se creó <code>p</code> (a=3). En dinámica, en la llamada <code>(p 0)</code>,
+      dentro de <code>f</code>: en D1 encuentra a=5; en D2 el parámetro <code>a</code>=2 la tapa. Quien escribe <code>f</code> tiene que conocer las
+      variables libres de todo lo que llama para no taparlas, y <code>p</code> depende de todos los lugares desde donde se le llame.</li>
+  <li>D4: en PROC, <code>(menos 5)</code> es una clausura con n=5 y da 7. En dinámica es proc(x, <code>-(x, n)</code>) sin entorno; al llamarlo, n ya
+      no existe. Por eso la currificación (y el azúcar de 1.2) no funciona con vinculación dinámica.</li>
+  <li>Con alcance léxico, el significado de un procedimiento se decide leyendo dónde está escrito. Consecuencia concreta: renombrar
+      un parámetro es seguro (en dinámica, D2 cambia 3 por 2), y las funciones de orden superior funcionan (D4). Lo dinámico sigue siendo útil
+      para configuración (D5), y por eso lenguajes léxicos lo ofrecen de forma explícita (<code>parameterize</code> en Racket).</li>
+</ol>
+</body>
+</html>

@@ -97,18 +97,20 @@
          (boolval (val->bool (value-of e2 ρ))))]
 
     ;; Procedimientos
+    ;; [proc]: el procedimiento no guarda ρ
     [(proc-exp x e1)
-     (procval (closure x e1 ρ))]
+     (procval (proc x e1))]
+    ;; [call]: el cuerpo se evalúa en ρ, el entorno de la llamada
     [(call-exp e1 e2)
      (define v1 (value-of e1 ρ))
      (define v2 (value-of e2 ρ))
-     (apply-procedure (val->proc v1) v2)]))
+     (apply-procedure (val->proc v1) v2 ρ)]))
 
-;; El cuerpo se evalúa en el entorno de la clausura, el de su creación,
-;; extendido con el parámetro. No en el entorno de la llamada.
-(define (apply-procedure c v)
-  (match c
-    [(closure x body ρ)
+;; Vinculación dinámica: el cuerpo se evalúa en el entorno de la llamada,
+;; extendido con el parámetro. No en el de su creación, que no se guardó.
+(define (apply-procedure p v ρ)
+  (match p
+    [(proc x body)
      (value-of body (extend-env x v ρ))]))
 
 ;; Supone que xs y vs miden lo mismo: la cláusula de unpack lo comprueba.

@@ -56,10 +56,10 @@
     [(unpack-exp xs e1 e2)
      (unpack-exp xs (desugar e1) (desugar e2))]
 
-    [(proc-exp x e1)
-     (proc-exp x (desugar e1))]
-    [(call-exp e1 e2)
-     (call-exp (desugar e1) (desugar e2))]
+    [(proc-exp xs e1)
+     (proc-exp xs (desugar e1))]
+    [(call-exp e1 es)
+     (call-exp (desugar e1) (map desugar es))]
 
     ;; Azúcar
     

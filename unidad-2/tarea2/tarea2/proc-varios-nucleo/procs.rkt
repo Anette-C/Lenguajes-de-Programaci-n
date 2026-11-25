@@ -8,9 +8,9 @@
 
 (provide
  (contract-out
-  ;; El parámetro, el cuerpo y el entorno en que se creó el procedimiento
-  [struct closure ([x symbol?]
+  ;; Los parámetros, el cuerpo y el entorno en que se creó el procedimiento
+  [struct closure ([xs (listof symbol?)]
                    [body expression?]
                    [ρ env?])]))
 
-(struct closure (x body ρ) #:transparent)
+(struct closure (xs body ρ) #:transparent)

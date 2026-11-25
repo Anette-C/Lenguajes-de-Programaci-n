@@ -114,6 +114,28 @@
     [(xor-exp e1 e2)
      (desugar (if-exp e1 (not-exp e2) e2))]
 
+    ;; Procedimientos de varios parámetros: currificación
+    [(proc*-exp xs e1)
+     (cond
+       ;; proc (x1, x2) c ⇝ proc (x1) proc (x2) c
+       [(null? (cddr xs))
+        (desugar (proc-exp (first xs)
+                           (proc-exp (second xs) e1)))]
+       ;; proc (x1, x2, ..., xn) c ⇝ proc (x1) proc (x2, ..., xn) c
+       [else
+        (desugar (proc-exp (first xs)
+                           (proc*-exp (rest xs) e1)))])]
+    [(call*-exp e1 es)
+     (cond
+       ;; (e0 e1 e2) ⇝ ((e0 e1) e2)
+       [(null? (cddr es))
+        (desugar (call-exp (call-exp e1 (first es))
+                           (second es)))]
+       ;; (e0 e1 e2 ... en) ⇝ ((e0 e1) e2 ... en)
+       [else
+        (desugar (call*-exp (call-exp e1 (first es))
+                            (rest es)))])]
+
     ;; true ⇝ zero?(0)   false ⇝ zero?(1)
     [(true-exp)
      (desugar (zero?-exp (const-exp 0)))]

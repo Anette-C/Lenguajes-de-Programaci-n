@@ -97,21 +97,28 @@
          (boolval (val->bool (value-of e2 ρ))))]
 
     ;; Procedimientos
-    [(proc-exp x e1)
-     (procval (closure x e1 ρ))]
-    [(call-exp e1 e2)
+    [(proc-exp xs e1)
+     (procval (closure xs e1 ρ))]
+    [(call-exp e1 es)
      (define v1 (value-of e1 ρ))
-     (define v2 (value-of e2 ρ))
-     (apply-procedure (val->proc v1) v2)]))
+     ;; map de Racket no garantiza el orden: for/list sí, de izquierda a derecha
+     (define vs (for/list ([ei (in-list es)])
+                  (value-of ei ρ)))
+     (apply-procedure (val->proc v1) vs)]))
 
 ;; El cuerpo se evalúa en el entorno de la clausura, el de su creación,
-;; extendido con el parámetro. No en el entorno de la llamada.
-(define (apply-procedure c v)
+;; extendido con cada parámetro vinculado al argumento de su posición.
+;; No en el entorno de la llamada. Si las longitudes no coinciden, es error.
+(define (apply-procedure c vs)
   (match c
-    [(closure x body ρ)
-     (value-of body (extend-env x v ρ))]))
+    [(closure xs body ρ)
+     (unless (= (length xs) (length vs))
+       (error 'apply-procedure
+              "número de argumentos equivocado: esperaba ~a y me diste ~a"
+              (length xs) (length vs)))
+     (value-of body (extend-env* xs vs ρ))]))
 
-;; Supone que xs y vs miden lo mismo: la cláusula de unpack lo comprueba.
+;; Supone que xs y vs miden lo mismo: unpack y apply-procedure lo comprueban.
 (define (extend-env* xs vs ρ)
   (if (null? xs)
       ρ

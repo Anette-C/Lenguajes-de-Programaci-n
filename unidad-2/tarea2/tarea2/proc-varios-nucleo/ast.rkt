@@ -64,10 +64,10 @@
                    [e2 expression?])]
 
   ;; Procedimientos
-  [struct proc-exp ([x symbol?]
+  [struct proc-exp ([xs (listof symbol?)]
                     [e1 expression?])]
   [struct call-exp ([e1 expression?]
-                    [e2 expression?])]))
+                    [es (listof expression?)])]))
 
 (struct const-exp (n) #:transparent)
 (struct var-exp (x) #:transparent)
@@ -110,8 +110,8 @@
 (struct xor-exp (e1 e2) #:transparent)
 
 ;; Procedimientos
-(struct proc-exp (x e1) #:transparent)
-(struct call-exp (e1 e2) #:transparent)
+(struct proc-exp (xs e1) #:transparent)
+(struct call-exp (e1 es) #:transparent)
 
 (define (expression? obj)
   (or (const-exp? obj)
