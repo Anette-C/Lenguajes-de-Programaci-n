@@ -1,4 +1,4 @@
-#racket
+#lang racket
  ;Ejercicio integrador de la unidad 0
 
  ;Sección 1: representación
@@ -36,7 +36,7 @@
 (calc (with-exp 'y
 (add-exp (num-exp 3) (num-exp 4))
 (mul-exp (id-exp 'y) (id-exp 'y))) (asocs-vacias))
-22
+
 ;c) with x = add(2, 3) in with y = mul(x, 2) in add(x, y)
 (with-exp 'x
 (add-exp (num-exp 2) (num-exp 3))
