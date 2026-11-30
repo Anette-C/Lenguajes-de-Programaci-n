@@ -154,33 +154,3 @@
 (check-equal? (desugar (parse "(f true)"))
               (call-exp (var-exp 'f) (zero?-exp (const-exp 0)))
               "la llamada es núcleo: se reconstruye con sus partes traducidas")
-
-;; Varios parámetros como azúcar
-
-(check-equal? (desugar (parse "proc (x, y) -(x, y)"))
-              (parse "proc (x) proc (y) -(x, y)")
-              "[proc*] dos parámetros se traducen a dos proc anidados")
-
-(check-equal? (desugar (parse "proc (x, y, z) z"))
-              (parse "proc (x) proc (y) proc (z) z")
-              "[proc*] tres parámetros: la traducción se vuelve a pasar por desugar")
-
-(check-equal? (desugar (parse "proc (x, y) add(x, y)"))
-              (desugar (parse "proc (x) proc (y) -(x, -(0, y))"))
-              "[proc*] el cuerpo también se traduce")
-
-(check-equal? (desugar (parse "(f 1 2)"))
-              (parse "((f 1) 2)")
-              "[call*] dos operandos se traducen a dos llamadas anidadas")
-
-(check-equal? (desugar (parse "(f 1 2 3)"))
-              (parse "(((f 1) 2) 3)")
-              "[call*] tres operandos: la traducción se vuelve a pasar por desugar")
-
-(check-equal? (desugar (parse "(f true 2)"))
-              (desugar (parse "((f zero?(0)) 2)"))
-              "[call*] los operandos también se traducen")
-
-(check-equal? (desugar (parse "(proc (a, b) a 1 2)"))
-              (parse "((proc (a) proc (b) a 1) 2)")
-              "[proc*] y [call*] juntos")

@@ -329,29 +329,10 @@
               (proc-exp 'x (proc-exp 'y (diff-exp (var-exp 'x) (var-exp 'y))))
               "el cuerpo de un proc puede ser otro proc")
 
-(check-equal? (parse "proc (x, y, z) z")
-              (proc*-exp '(x y z) (var-exp 'z))
-              "proc con dos o más parámetros, separados por comas")
-
-(check-equal? (parse "(f 3 -(x, 1) y)")
-              (call*-exp (var-exp 'f)
-                         (list (const-exp 3)
-                               (diff-exp (var-exp 'x) (const-exp 1))
-                               (var-exp 'y)))
-              "llamada con dos o más operandos, sin comas")
-
-(check-exn #rx"no esperaba `\\)` después de `\\(`"
-           (lambda () (parse "proc () 5"))
-           "un proc lleva al menos un parámetro")
+(check-exn #rx"no esperaba `,` después de `x`"
+           (lambda () (parse "proc (x, y) x"))
+           "un proc tiene un solo parámetro")
 
 (check-exn #rx"no esperaba `\\)` después de `f`"
            (lambda () (parse "(f)"))
-           "una llamada lleva al menos un operando")
-
-(check-exn #rx"no esperaba `\\)` después de `,`"
-           (lambda () (parse "proc (x, ) x"))
-           "una coma colgando en los parámetros no pasa")
-
-(check-exn #rx"no esperaba `,` después de `3`"
-           (lambda () (parse "(f 3, 4)"))
-           "los operandos no llevan comas")
+           "una llamada lleva exactamente un operando")

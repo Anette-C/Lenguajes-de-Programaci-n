@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ejercicios 1 — letrec como azúcar</title>
+<style>
+  @page { size: letter; margin: 1.8cm 2cm; }
+  body { font-family: "Cambria", "Georgia", serif; font-size: 10.5pt; line-height: 1.35; color: #111; }
+  h1 { font-size: 14pt; text-align: center; margin: 0 0 4px; }
+  .sub { text-align: center; margin: 0 0 12px; }
+  h2 { font-size: 12pt; margin: 14px 0 5px; border-bottom: 1px solid #999; }
+  code, pre { font-family: "Consolas", "Courier New", monospace; font-size: 9.3pt; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 6px 8px; margin: 5px 0 7px; white-space: pre-wrap; }
+  table.t { border-collapse: collapse; margin: 5px 0 7px; width: 100%; }
+  table.t th, table.t td { border: 1px solid #888; padding: 2px 6px; text-align: left; vertical-align: top; }
+  table.t th { background: #eee; }
+  ul, ol { margin: 4px 0; padding-left: 22px; }
+  li { margin: 2px 0; }
+  p { margin: 5px 0; }
+  .q { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Ejercicios 1: letrec como azúcar sintáctica</h1>
+<p class="sub">Unidad 3: Recursión · Código en <code>unidad-3/proc-letrec</code></p>
+
+<h2>Bloque 1: traducir a mano</h2>
+<p>Cada <code>letrec</code> se traduce como en la ruta 1: el procedimiento se envuelve en <code>proc (g)</code>, cada
+llamada recursiva se cambia por <code>(g g)</code>, y el procedimiento se obtiene aplicando el constructor a sí mismo.
+Las dos traducciones están en <code>bloque1.rkt</code> y se corren con <code>racket bloque1.rkt</code>.</p>
+<pre>let hazfib = proc (g)
+               proc (n)
+                 if less?(n, 2)
+                 then n
+                 else +(((g g) -(n, 1)), ((g g) -(n, 2)))
+in let fib = (hazfib hazfib)
+   in +((fib 5), (fib 6))                                   ⇒ 13
+
+let hazlargo = proc (g)
+                 proc (l)
+                   if null?(l)
+                   then 0
+                   else +(1, ((g g) cdr(l)))
+in let largo = (hazlargo hazlargo)
+   in (largo list(7, 8, 9))                                 ⇒ 3</pre>
+
+<h2>Bloque 2: la regla</h2>
+<p class="q">¿Qué partes del letrec pasaron sin cambios?</p>
+<p>El nombre del parámetro (<code>n</code>, <code>l</code>), el cuerpo del <code>letrec</code> (<code>e2</code>) completo, y
+todo el cuerpo del procedimiento (<code>e1</code>) salvo las llamadas recursivas. El nombre <code>f</code> también se
+conserva: lo vincula un <code>let</code> alrededor de <code>e2</code>.</p>
+<p class="q">¿Qué le hiciste al cuerpo del procedimiento que no le hiciste al cuerpo del letrec?</p>
+<p>En <code>e1</code> cambié cada <code>f</code> por <code>(g g)</code> y lo envolví en <code>proc (g)</code>. En
+<code>e2</code> no hizo falta, porque ahí <code>f</code> ya está vinculado al procedimiento por el <code>let</code>.</p>
+
+<p class="q">Regla general.</p>
+<p>Siguiendo la sugerencia, en lugar de reescribir <code>e1</code> se vincula <code>f</code> a <code>(g g)</code> con un
+<code>let</code> puesto <i>dentro</i> de <code>proc (x)</code>, para que <code>(g g)</code> se evalúe hasta que se llame al
+procedimiento y no antes (si se evaluara al construirlo, nunca terminaría). Primera versión, con un nombre fijo
+<code>g</code>:</p>
+<pre>letrec f(x) = e1 in e2
+⇝ let f = let g = proc (g) proc (x) let f = (g g) in e1
+          in (g g)
+  in e2</pre>
+
+<p class="q">Comparación con letproc.</p>
+<p>En <code>letproc f (x) = e1 in e2 ⇝ let f = proc (x) e1 in e2</code>, <code>e1</code> pasa entero. Con esta regla
+también: <code>e1</code> no se recorre, solo se coloca debajo del <code>let f = (g g)</code>. Si la regla reescribiera cada
+<code>f</code> de <code>e1</code> por <code>(g g)</code>, la cláusula de <code>desugar.rkt</code> tendría que recorrer
+<code>e1</code> con un caso por cada constructo, y dejar de reemplazar dentro de los <code>let</code>, <code>proc</code> y
+<code>unpack</code> que vuelven a vincular <code>f</code>.</p>
+
+<h2>Bloque 3: implementar</h2>
+<p>Se copió el código de PROC a <code>unidad-3/proc-letrec</code> y se pegaron las líneas de la hoja en
+<code>lexer.rkt</code>, <code>parser.rkt</code> y <code>ast.rkt</code>. La cláusula en <code>desugar.rkt</code> construye el
+árbol de la traducción con los <code>struct</code> de <code>ast.rkt</code> y lo vuelve a pasar por <code>desugar</code>
+(la versión final, ya corregida en el bloque 4):</p>
+<pre>[(letrec-exp f x e1 e2)
+ (define cuerpo
+   (if (eq? f x)
+       e1
+       (let-exp f (call-exp (var-exp f) (var-exp f)) e1)))
+ (desugar (let-exp f
+                   (proc-exp f (proc-exp x cuerpo))
+                   (let-exp f (call-exp (var-exp f) (var-exp f)) e2)))]</pre>
+<p>Con <code>racket bloque3y4.rkt</code>: <code>suma</code> vale 21, <code>fib</code> 13 y <code>largo</code> 3.</p>
+<p class="q">¿Qué archivos que la ruta 2 modifica no tocaste?</p>
+<p>Los del entorno (<code>env.rkt</code> y <code>env-impl-struct.rkt</code>: no hay <code>extend-env-rec</code> ni cambia
+<code>apply-env</code>) y el intérprete (<code>interp.rkt</code>: <code>value-of</code> nunca ve un <code>letrec</code>).</p>
+
+<h2>Bloque 4: los nombres</h2>
+<p>Con la regla de nombre fijo, el segundo programa vale 16, pero el primero falla con
+<code>val->int: Esperaba un entero pero me diste &lt;proc (g)&gt;</code>. Su traducción:</p>
+<pre>let g = 10
+in let suma = let g = proc (g)
+                        proc (n)
+                          let suma = (g g)
+                          in if zero?(n) then g else +(n, (suma -(n, 1)))
+              in (g g)
+   in (suma 3)</pre>
+<ul>
+  <li>El <code>g</code> de <code>then g</code> debería ser el <code>let g = 10</code>, pero queda dentro de
+  <code>proc (g)</code> y encuentra al constructor: <code>+(n, g)</code> recibe un procedimiento.</li>
+  <li>Los <code>g</code> de <code>(g g)</code> encuentran, como se quiere, el parámetro de <code>proc (g)</code>, y el de
+  <code>in (g g)</code> encuentra el <code>let g = proc …</code> interno.</li>
+  <li>En el segundo programa, el <code>g</code> de <code>+((suma 3), g)</code> está en <code>e2</code>, fuera del
+  <code>proc (g)</code> y fuera del <code>let g</code> interno, así que encuentra el 10.</li>
+</ul>
+<p>Cualquier nombre fijo falla con algún programa que lo use. El nombre que ya está tapado dentro de <code>e1</code> y dentro
+de <code>e2</code> es <code>f</code> mismo, así que el constructor se llama <code>f</code> y no puede capturar nada del
+programa. Regla corregida:</p>
+<pre>letrec f(x) = e1 in e2
+⇝ let f = proc (f) proc (x) let f = (f f) in e1
+  in let f = (f f)
+     in e2</pre>
+<p>Si el parámetro se llama igual que el procedimiento (<code>letrec f(f) = …</code>), dentro de <code>e1</code> <code>f</code>
+es el parámetro, así que la cláusula omite el <code>let f = (f f)</code> interno. Con la regla corregida los dos programas
+valen 16.</p>
+
+<h2>Bloque 5: por qué funciona</h2>
+<p>Programa de la ruta 1 con <code>(suma 2)</code>; <code>cuerpo</code> es el <code>if</code> y ρ<sub>0</sub> el entorno
+vacío.</p>
+<pre>hazsuma = clausura(g, proc (n) cuerpo, ρ0)
+suma    = (hazsuma hazsuma) = clausura(n, cuerpo, [g=hazsuma]ρ0)</pre>
+<table class="t">
+  <tr><th>Llamada</th><th>Entorno en que corre <code>cuerpo</code></th></tr>
+  <tr><td><code>(suma 2)</code></td><td><code>[n=2, g=hazsuma]ρ0</code></td></tr>
+  <tr><td><code>((g g) 1)</code></td><td><code>[n=1, g=hazsuma]ρ0</code></td></tr>
+  <tr><td><code>((g g) 0)</code></td><td><code>[n=0, g=hazsuma]ρ0</code></td></tr>
+</table>
+<p>El resultado es 2 + 1 + 0 = 3.</p>
+<ol>
+  <li><code>(g g)</code> es <code>(hazsuma hazsuma)</code>, así que cada vez da
+  <code>clausura(n, cuerpo, [g=hazsuma]ρ0)</code>: una clausura nueva, pero idéntica al valor de <code>suma</code>.</li>
+  <li><code>suma</code> no aparece en ningún entorno en que corre <code>cuerpo</code>. No se llama por su nombre: se
+  reconstruye con <code>(g g)</code>, porque cada llamada lleva consigo a <code>g</code>, el constructor.</li>
+  <li>En la ruta 2 la construye <code>apply-env</code>: cada vez que el cuerpo busca <code>suma</code> en el nodo
+  <code>extend-env-rec</code>, arma <code>(closure y e1 env)</code> con ese mismo nodo. En la ruta 3 la construye el
+  propio programa al llamar al constructor con <code>(f f)</code>, a través de <code>apply-procedure</code>.</li>
+</ol>
+
+<h2>Bloque 6: qué habilita y qué sacrifica</h2>
+<table class="t">
+  <tr><th></th><th>Ruta 2: letrec en el núcleo</th><th>Ruta 3: letrec como azúcar</th></tr>
+  <tr><td>Qué se cambia</td>
+      <td>Sintaxis, entorno (<code>extend-env-rec</code>), <code>apply-env</code> y <code>value-of</code>.</td>
+      <td>Solo lexer, parser, AST y una cláusula de <code>desugar.rkt</code>. El intérprete no cambia.</td></tr>
+  <tr><td>Si cambia el entorno</td>
+      <td>Hay que volver a implementar el entorno circular en la nueva representación.</td>
+      <td>No pasa nada: la traducción solo usa <code>let</code>, <code>proc</code> y llamadas.</td></tr>
+  <tr><td>Llamadas de <code>(suma 3)</code></td>
+      <td>4: <code>suma</code> con 3, 2, 1 y 0.</td>
+      <td>9: las 4 a <code>proc (x)</code>, 4 a <code>(f f)</code> (una al empezar cada llamada, incluso con
+      <code>n = 0</code>, porque el <code>let</code> se evalúa antes del <code>if</code>), y 1 más en
+      <code>let f = (f f) in e2</code>.</td></tr>
+  <tr><td>Qué corre</td>
+      <td>El programa que se escribió.</td>
+      <td>La traducción. Si algo falla, el error habla de cosas que nadie escribió: en el bloque 4 el mensaje decía
+      <code>&lt;proc (g)&gt;</code>.</td></tr>
+</table>
+<p><b>Ruta 2</b> habilita eficiencia (sin llamadas extra) y errores que corresponden al programa escrito; sacrifica un
+núcleo pequeño, porque agrega una variante al entorno y una cláusula a <code>value-of</code> que dependen de cómo se
+representa el entorno.</p>
+<p><b>Ruta 3</b> habilita un núcleo sin cambios y una implementación independiente del entorno; sacrifica eficiencia (más
+del doble de llamadas, y una clausura nueva en cada llamada) y claridad al depurar, porque lo que corre no es lo que se
+escribió.</p>
+
+</body>
+</html>

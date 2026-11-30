@@ -68,14 +68,6 @@
                     [e1 expression?])]
   [struct call-exp ([e1 expression?]
                     [e2 expression?])]
-
-  ;; Procedimientos de varios parámetros, como azúcar: al menos dos
-  [struct proc*-exp ([xs (listof symbol?)]
-                     [e1 expression?])]
-  [struct call*-exp ([e1 expression?]
-                     [es (listof expression?)])]
-
-  ;; letrec, como azúcar
   [struct letrec-exp ([f symbol?] [x symbol?] [e1 expression?] [e2 expression?])]))
 
 (struct const-exp (n) #:transparent)
@@ -121,8 +113,6 @@
 ;; Procedimientos
 (struct proc-exp (x e1) #:transparent)
 (struct call-exp (e1 e2) #:transparent)
-(struct proc*-exp (xs e1) #:transparent)
-(struct call*-exp (e1 es) #:transparent)
 (struct letrec-exp (f x e1 e2) #:transparent)
 
 (define (expression? obj)
@@ -163,6 +153,4 @@
       ;; Procedimientos
       (proc-exp? obj)
       (call-exp? obj)
-      (proc*-exp? obj)
-      (call*-exp? obj)
       (letrec-exp? obj)))

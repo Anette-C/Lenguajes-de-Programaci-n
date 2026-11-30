@@ -308,33 +308,3 @@
 (check-equal? (session "(3 4)\n")
               "==> val->proc: Esperaba un procedimiento pero me diste 3\n==> "
               "el REPL escribe el error de llamar algo que no es procedimiento")
-
-;; Varios parámetros como azúcar
-
-(check-equal? (run "let resta = proc (x, y) -(x, y) in (resta 10 3)")
-              (intval 7)
-              "un procedimiento de dos parámetros llamado con dos operandos")
-
-(check-equal? (run "let suma3 = proc (a, b, c) +(a, b, c)
-                    in let x = 1
-                       in (suma3 x -(x, 2) *(x, 10))")
-              (intval 10)
-              "cada operando se evalúa y se vincula a su parámetro")
-
-(check-equal? (run "let resta = proc (x, y) -(x, y)
-                    in let quita10 = (resta 10)
-                       in (quita10 3)")
-              (intval 7)
-              "con la currificación hay aplicación parcial: (resta 10) es un procedimiento")
-
-(check-exn #rx"val->proc: Esperaba un procedimiento pero me diste 7"
-           (lambda () (run "let resta = proc (x, y) -(x, y) in (resta 10 3 1)"))
-           "un operando de más no es error de aridad: falla después, al llamar 7")
-
-(check-equal? (run "let f = proc (x) proc (y) -(x, y) in (f 10 3)")
-              (intval 7)
-              "un procedimiento currificado se puede llamar con dos operandos")
-
-(check-equal? (session "proc (x, y) x\n")
-              "==> <proc (x)>\n==> "
-              "el REPL escribe el procedimiento del núcleo, con un solo parámetro")
